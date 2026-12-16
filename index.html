@@ -221,6 +221,7 @@ $("#q").oninput=e=>{q=e.target.value.toLowerCase();if(view==="admin"||view==="no
 async function load(){
   if(CFG.API){try{const r=await api({action:"list"});books=r.books||[];notes=r.notices||[];LS("eb_books",books);LS("eb_notes",notes)}catch{toast("Offline. Showing last saved shelf.")}}
   loaded=true;if(view!=="admin")render();deep();
+  if(CFG.API&&!navigator.connection?.saveData)setTimeout(async()=>{for(const b of [...books].sort((a,b)=>b.added-a.added).slice(0,2))await getPdfBytes(b.id).catch(()=>{})},1500);
 }
 function deep(){const m=location.hash.match(/#book=([\w-]+)/);if(m&&!R.classList.contains("on")){const b=books.find(x=>x.id===m[1]);if(b)openBook(b)}}
 
@@ -255,8 +256,8 @@ $("#app").addEventListener("click",e=>{
 let ht;$("#app").addEventListener("pointerover",e=>{const t=e.target.closest("[data-open]");clearTimeout(ht);if(t&&CFG.API)ht=setTimeout(()=>getPdfBytes(t.dataset.open).catch(()=>{}),300)});
 
 /* ===== PDF ===== */
-const RW=640;  /* page render width in px. Lower = faster, higher = sharper */
-async function renderPage(pdf,n,w,q=.72,asData=false){
+const RW=Math.min(1000,Math.max(640,Math.round(Math.max(screen.width,screen.height)*.5)));  /* page render width in px. Lower = faster, higher = sharper */
+async function renderPage(pdf,n,w,q=.85,asData=false){
   const p=await pdf.getPage(n),v0=p.getViewport({scale:1}),dpr=Math.min(devicePixelRatio||1,1.5),vp=p.getViewport({scale:w*dpr/v0.width}),c=document.createElement("canvas");
   c.width=vp.width;c.height=vp.height;await p.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
   const url=asData?c.toDataURL("image/jpeg",q):URL.createObjectURL(await new Promise(r=>c.toBlob(r,"image/jpeg",q)));
@@ -306,7 +307,7 @@ const BLANK="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABA
 function buildFlip(start){
   try{flip&&flip.destroy()}catch{}
   const st=$("#stg"),sw=st.clientWidth,sh=st.clientHeight-16,r=size.w/size.h,mob=sw<760;
-  const ph=Math.min(sh*.97,(mob?sw*.96:sw*.47)/r),pw=ph*r,host=$("#flip");host.innerHTML="";
+  const ph=Math.min(sh*.97,(mob?sw*.96:sw*.47)/r),pw=ph*r,host=document.createElement("div");$("#flip").innerHTML="";$("#flip").appendChild(host);
   srcs.forEach(u=>{const d=document.createElement("div");d.className="pg";d.innerHTML=`<img alt="" draggable="false" src="${u||BLANK}">`;host.appendChild(d)});
   imgs=[...host.querySelectorAll("img")];
   flip=new St.PageFlip(host,{width:Math.round(pw),height:Math.round(ph),size:"fixed",showCover:true,usePortrait:mob,mobileScrollSupport:false,maxShadowOpacity:.6,flippingTime:850,swipeDistance:18,useMouseEvents:true});
@@ -316,14 +317,14 @@ function buildFlip(start){
   flip.on("flip",u);u();host.style.transform=`scale(${zoom})`;
 }
 function destroy(){try{flip&&flip.destroy()}catch{}flip=null;$("#flip").innerHTML="";zoom=1;$("#flip").style.transform=""}
-function closeR(){rid++;R.classList.remove("on");document.body.style.overflow="";destroy();srcs.forEach(u=>{if(u&&u.startsWith("blob:"))URL.revokeObjectURL(u)});srcs=[];imgs=[];if(document.fullscreenElement)document.exitFullscreen();history.replaceState(null,"",location.pathname+location.search);render()}
+function closeR(){rid++;R.classList.remove("on");document.body.style.overflow="";destroy();srcs.forEach(u=>{if(u&&u.startsWith("blob:"))URL.revokeObjectURL(u)});srcs=[];imgs=[];if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);history.replaceState(null,"",location.pathname+location.search);render()}
 $("#cl").onclick=closeR;$("#rt2").onclick=()=>openBook(cur);
 const nxt=()=>flip&&flip.flipNext(),prv=()=>flip&&flip.flipPrev();
 $("#nx").onclick=$("#nx2").onclick=nxt;$("#pv").onclick=$("#pv2").onclick=prv;
 $("#sl").oninput=e=>flip&&flip.flip(+e.target.value-1);
 const setZ=z=>{zoom=Math.max(.6,Math.min(2.4,z));$("#flip").style.transform=`scale(${zoom})`};
 $("#zi").onclick=()=>setZ(zoom+.25);$("#zo").onclick=()=>setZ(zoom-.25);
-$("#fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():R.requestFullscreen&&R.requestFullscreen();
+$("#fs").onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement)return (document.exitFullscreen||document.webkitExitFullscreen).call(document);const f=R.requestFullscreen||R.webkitRequestFullscreen;f?f.call(R):toast("Full screen is not supported on this device")};
 $("#sh").onclick=async()=>{const u=location.origin+location.pathname+"#book="+cur.id;if(navigator.share){try{await navigator.share({title:cur.title,url:u})}catch{}}else{try{await navigator.clipboard.writeText(u);toast("Link copied")}catch{prompt("Copy link",u)}}};
 addEventListener("keydown",e=>{
   if(!R.classList.contains("on"))return;
