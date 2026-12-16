@@ -126,6 +126,11 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0}
 .meta{display:flex;gap:6px;flex-wrap:wrap}.kind{font-size:12px;font-weight:600;padding:2px 10px;border-radius:20px;background:color-mix(in srgb,var(--hdi) 16%,transparent)}.kind.up{background:#2ecc71;color:#042}.kind.pin{background:#ffd34d;color:#3a2a00}
 .lnk{display:inline-flex;align-items:center;margin-top:10px;text-decoration:none;height:36px;padding:0 16px}
 select.in option{color:#111;background:#fff}
+.lgm{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#000b;padding:16px}.lgm[hidden]{display:none}
+.lgf{width:min(380px,100%);display:grid;gap:12px;pointer-events:auto}
+.lgf label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.lgf .in{background:#fff;color:#111;font-size:16px;-webkit-user-select:text;user-select:text}
+.pw{display:flex;gap:6px}.pw .btn{height:auto;padding:0 14px;flex:none}
 @media(max-width:760px){.ban{gap:10px;padding:12px}.bl{width:54px;height:54px;border-width:2px}.bm small{display:none}.nt{grid-template-columns:62px 1fr}.dt b{font-size:22px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -158,6 +163,10 @@ select.in option{color:#111;background:#fff}
       <div id="le" hidden><p id="lm" style="max-width:340px;line-height:1.5"></p><br><button class="btn p" id="rt2">Try again</button></div></div></div>
   <div class="rb"><button class="ib" id="pv2" aria-label="Previous">‹</button><span id="pn">1</span><input type="range" id="sl" min="1" value="1" aria-label="Page"><span id="pt"></span><button class="ib" id="nx2" aria-label="Next">›</button></div>
 </section>
+<div class="lgm" id="lgm" hidden><form class="card lgf" id="lgf"><h2>Admin sign in</h2>
+  <label>Username<input class="in" id="au" name="username" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+  <label>Password<span class="pw"><input class="in" id="ap" name="password" type="password" autocomplete="current-password"><button type="button" class="btn" id="pwt">Show</button></span></label>
+  <div style="display:flex;gap:8px"><button class="btn p" id="go" type="submit" style="flex:1">Sign in</button><button class="btn" type="button" id="lgx">Cancel</button></div></form></div>
 <div class="toast" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -181,10 +190,10 @@ const LS=(k,v)=>{try{return v===undefined?JSON.parse(localStorage.getItem(k)):lo
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)};
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-let books=LS("eb_books")||[],notes=LS("eb_notes")||[],nf="All",favs=new Set(LS("eb_fav")||[]),view="shelf",cat="All",sort="new",q="",loaded=false,token=sessionStorage.getItem("eb_tok")||"";
+let books=LS("eb_books")||[],notes=LS("eb_notes")||[],nf="All",favs=new Set(LS("eb_fav")||[]),view="shelf",cat="All",sort="new",q="",loaded=false,token=ssGet("eb_tok")||"";
 const SORTS={new:"Newest",old:"Oldest",name:"A to Z",pop:"Popular"};
 const api=p=>fetch(CFG.API+"?"+new URLSearchParams(p)).then(r=>r.json());
-const post=async b=>{const r=await (await fetch(CFG.API,{method:"POST",body:JSON.stringify({...b,token})})).json();if(r.error==="auth"){token="";sessionStorage.removeItem("eb_tok");toast("Session expired. Sign in again.");render()}return r};
+const post=async b=>{const r=await (await fetch(CFG.API,{method:"POST",body:JSON.stringify({...b,token})})).json();if(r.error==="auth"){token="";ssSet("eb_tok","");toast("Session expired. Sign in again.");render()}return r};
 const thumb=b=>b.coverId?`https://drive.google.com/thumbnail?id=${b.coverId}&sz=w420`:b.source==="onedrive"?"":`https://drive.google.com/thumbnail?id=${b.fileId}&sz=w420`;
 
 /* ===== THEME + BRAND ===== */
@@ -199,7 +208,7 @@ if(CFG.logo)$("#logo").innerHTML=`<img src="${esc(CFG.logo)}" alt="Logo">`;
 
 /* ===== NAV ===== */
 document.querySelectorAll(".tb[data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
-function go(v){view=v;if(v==="fav")cat="Saved";else if(cat==="Saved")cat="All";
+function go(v){if(v==="admin"&&!token){openLogin();return}view=v;if(v==="fav")cat="Saved";else if(cat==="Saved")cat="All";
   document.querySelectorAll(".tb[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));render();scrollTo({top:0,behavior:"smooth"})}
 $("#q").oninput=e=>{q=e.target.value.toLowerCase();if(view==="admin"||view==="notices")go("shelf");else render()};
 
@@ -294,9 +303,7 @@ let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(R.c
 /* ===== ADMIN ===== */
 function admin(){
   const el=$("#app");
-  if(!token){el.innerHTML=`<div class="wrap"><div class="card lg"><h2>Admin sign in</h2><label>Username<input class="in" id="au" autocomplete="username"></label><label>Password<input class="in" id="ap" type="password" autocomplete="current-password"></label><button class="btn p" id="go">Sign in</button></div></div>`;
-    const doIt=async()=>{if(!CFG.API)return toast("Set CFG.API first");$("#go").disabled=true;try{const r=await post({action:"login",user:$("#au").value.trim(),pass:$("#ap").value});if(r.token){token=r.token;sessionStorage.setItem("eb_tok",token);admin()}else{toast(r.error||"Sign in failed");$("#go").disabled=false}}catch{toast("Cannot reach server");$("#go").disabled=false}};
-    $("#go").onclick=doIt;$("#ap").onkeydown=e=>e.key==="Enter"&&doIt();return}
+  if(!token){openLogin();return}
   const cats=[...new Set(books.map(b=>b.category))],views=books.reduce((a,b)=>a+b.views,0);
   el.innerHTML=`<div class="wrap"><div class="adm">
    <div class="card stats"><div><b>${books.length}</b>Newsletters</div><div><b>${views}</b>Total views</div><div><b>${cats.length}</b>Categories</div></div>
@@ -331,7 +338,7 @@ function admin(){
       if(r.ok){toast("Uploaded");await load();admin()}else if(r.error!=="auth"){toast(r.error||"Upload failed");b.disabled=false;b.textContent="Upload and add to shelf"}}
     catch{toast("Upload failed. Try a smaller file.");b.disabled=false;b.textContent="Upload and add to shelf"}};
   $("#sy").onclick=async()=>{toast("Syncing…");await post({action:"sync"});await load();admin();toast("Synced")};
-  $("#lo").onclick=()=>{token="";sessionStorage.removeItem("eb_tok");admin()};
+  $("#lo").onclick=()=>{token="";go("shelf")};
   $("#la").onclick=async()=>{const u=$("#lu").value.trim();if(!/^https:\/\//i.test(u))return toast("Paste the full https link");
     const b=$("#la");b.disabled=true;b.textContent="Checking link…";
     try{const r=await post({action:"addLink",url:u,title:$("#ltt").value.trim()||"Untitled newsletter",category:$("#lc").value.trim()||"General",featured:$("#lf").checked});
@@ -347,6 +354,21 @@ function admin(){
     const cvb=it.querySelector("[data-cv]");if(cvb)cvb.onclick=()=>makeCover(id,cvb);
     it.querySelector("[data-x]").onclick=async()=>{if(!confirm("Delete this newsletter and its PDF?"))return;const r=await post({action:"delete",id});if(r.ok){toast("Deleted");await load();admin()}}});
 }
+function ssGet(k){try{return sessionStorage.getItem(k)||""}catch{return""}}
+function ssSet(k,v){try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch{}}
+function openLogin(){$("#lgm").hidden=false;setTimeout(()=>$("#au").focus(),60)}
+$("#lgx").onclick=()=>{$("#lgm").hidden=true};
+$("#lgm").onkeydown=e=>{if(e.key==="Escape")$("#lgm").hidden=true};
+$("#pwt").onclick=()=>{const p=$("#ap"),h=p.type==="password";p.type=h?"text":"password";$("#pwt").textContent=h?"Hide":"Show";p.focus()};
+$("#lgf").onsubmit=async e=>{
+  e.preventDefault();if(!CFG.API)return toast("Set CFG.API first");
+  const b=$("#go");b.disabled=true;b.textContent="Signing in…";
+  try{const r=await post({action:"login",user:$("#au").value.trim(),pass:$("#ap").value});
+    if(r.token){token=r.token;ssSet("eb_tok",token);$("#lgm").hidden=true;$("#ap").value="";view="admin";
+      document.querySelectorAll(".tb[data-v]").forEach(x=>x.classList.toggle("on",x.dataset.v==="admin"));admin()}
+    else toast(r.error||"Sign in failed")}
+  catch{toast("Cannot reach the server. Check the Web app URL and that access is set to Anyone.")}
+  b.disabled=false;b.textContent="Sign in"};
 function buildBanner(){
   const ban=$("#ban"),chip=`<svg width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="9" width="14" height="14" rx="2"/><path d="M13 3v6M19 3v6M13 23v6M19 23v6M3 13h6M3 19h6M23 13h6M23 19h6"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>`;
   if(CFG.bannerImg){ban.classList.add("img");ban.innerHTML=`<img class="bimg" src="${esc(CFG.bannerImg)}" alt="${esc(CFG.college)}">`;return}
