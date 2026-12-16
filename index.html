@@ -188,7 +188,7 @@ const THEMES={circuit:["Circuit","#27e0d0"],walnut:["Walnut","#c98d6b"],ivory:["
 const $=s=>document.querySelector(s);
 const LS=(k,v)=>{try{return v===undefined?JSON.parse(localStorage.getItem(k)):localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)};
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600+t.length*45)};
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 let books=LS("eb_books")||[],notes=LS("eb_notes")||[],nf="All",favs=new Set(LS("eb_fav")||[]),view="shelf",cat="All",sort="new",q="",loaded=false,token=ssGet("eb_tok")||"";
 const SORTS={new:"Newest",old:"Oldest",name:"A to Z",pop:"Popular"};
