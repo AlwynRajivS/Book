@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1d36">
+<title>Electroverse Newsletter Shelf | ECE, KCET</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{--bg1:#071427;--bg2:#0d2744;--pl1:#3a73a8;--pl2:#143554;--ac:#27e0d0;--ink:#e8f3ff;--hd1:#0a1d36;--hd2:#103559;--hdi:#e8f3ff;--on:#04201e;--grid:#ffffff0a}
+body[data-t=walnut]{--bg1:#4a2a24;--bg2:#7d4a3c;--pl1:#e0b090;--pl2:#a36e52;--ac:#f2b84b;--ink:#fff3e8;--hd1:#e9b996;--hd2:#c98d6b;--hdi:#3a2210;--on:#3a2210;--grid:#0000}
+body[data-t=ivory]{--bg1:#f3ecdc;--bg2:#dcd0b4;--pl1:#b39a6c;--pl2:#7d6740;--ac:#b4472f;--ink:#2d2417;--hd1:#fffaf0;--hd2:#eadfc6;--hdi:#2d2417;--on:#fff;--grid:#0000000a}
+body[data-t=emerald]{--bg1:#04211a;--bg2:#0a3d2f;--pl1:#3aa57d;--pl2:#145540;--ac:#6dffb2;--ink:#e6fff3;--hd1:#052b21;--hd2:#0b4a38;--hdi:#e6fff3;--on:#03231a;--grid:#ffffff0a}
+body[data-t=violet]{--bg1:#170d2e;--bg2:#2e1b57;--pl1:#8a66e6;--pl2:#42278a;--ac:#ff7ad9;--ink:#f6ecff;--hd1:#1e1040;--hd2:#35206a;--hdi:#f6ecff;--on:#2a0a24;--grid:#ffffff0a}
+:root{--bw:136px;--bh:192px;--rowh:268px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font:15px/1.4 "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg1);min-height:100vh;overflow-x:hidden;transition:background .4s}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.mix{background:color-mix(in srgb,var(--ink) 13%,transparent)}
+
+/* header */
+.hd{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:10px 18px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:linear-gradient(var(--hd1),var(--hd2));color:var(--hdi);border-bottom:2px solid var(--ac);box-shadow:0 6px 20px #0006}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:46px;height:46px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--ac);color:var(--on);overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:cover}
+.brand h1{font:700 clamp(17px,2.6vw,26px)/1.1 "Chakra Petch",sans-serif;letter-spacing:.3px}
+.brand p{font-size:12px;opacity:.82;line-height:1.3}
+.srch{justify-self:center;width:min(420px,100%);display:flex;align-items:center;gap:8px;border-radius:30px;padding:0 14px;height:40px;background:color-mix(in srgb,var(--hdi) 14%,transparent)}
+.srch input{flex:1;min-width:0;background:none;border:0;outline:0}
+.srch input::placeholder{color:inherit;opacity:.6}
+.tools{display:flex;gap:6px;position:relative}
+.tb{display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:30px;background:color-mix(in srgb,var(--hdi) 14%,transparent);color:var(--hdi);font-weight:600;transition:.2s}
+.tb:hover,.tb.on{background:var(--ac);color:var(--on)}
+.tb b{font-size:17px;line-height:1}
+.themes{position:absolute;top:50px;right:0;display:none;gap:10px;padding:12px;border-radius:16px;background:var(--hd1);box-shadow:0 10px 30px #000a;z-index:40;border:1px solid var(--ac)}
+.themes.on{display:flex}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid #fff8;transition:.2s}.sw:hover,.sw.cur{transform:scale(1.18);border-color:#fff}
+
+/* shelf */
+.wrap{min-height:calc(100vh - 66px);padding:18px 4vw 90px;background:
+ radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--ac) 16%,transparent),transparent 60%),
+ repeating-linear-gradient(0deg,#0000 0 39px,var(--grid) 39px 40px),repeating-linear-gradient(90deg,#0000 0 39px,var(--grid) 39px 40px),
+ linear-gradient(var(--bg1),var(--bg2))}
+.row1{display:flex;gap:8px;align-items:center;margin-bottom:12px;max-width:1300px;margin-inline:auto}
+.chips{display:flex;gap:8px;overflow-x:auto;flex:1;padding:4px 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 16px;border-radius:30px;font-weight:600;font-size:14px;background:color-mix(in srgb,var(--ink) 12%,transparent);transition:.2s}
+.chip.on{background:var(--ac);color:var(--on)}
+.cont{display:block;max-width:1300px;margin:0 auto 10px;padding:10px 16px;border-radius:14px;background:color-mix(in srgb,var(--ac) 22%,transparent);border:1px solid var(--ac);font-weight:600;text-align:left;width:100%}
+.shelf{max-width:1300px;margin:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--bw) + 28px),1fr));grid-auto-rows:var(--rowh);justify-items:center;align-items:end;
+ background:repeating-linear-gradient(to bottom,#0000 0,#0000 calc(var(--rowh) - 42px),var(--pl1) calc(var(--rowh) - 42px),var(--pl2) calc(var(--rowh) - 28px),#0007 calc(var(--rowh) - 28px),#0000 calc(var(--rowh) - 20px))}
+.bk{position:relative;width:var(--bw);height:var(--bh);margin-bottom:42px;perspective:800px;animation:rise .7s both cubic-bezier(.2,.9,.3,1.15);animation-delay:calc(var(--i)*55ms)}
+@keyframes rise{from{opacity:0;transform:translateY(46px) rotateX(-24deg)}}
+.cov{position:absolute;inset:0;width:100%;overflow:hidden;border-radius:2px 6px 6px 2px;background:#fff;transform-origin:left center;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s;box-shadow:-3px 5px 12px #000a,0 0 0 1px #0002}
+.cov::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0005,#fff4 5%,#0000 13%,#0000 82%,#0003);pointer-events:none}
+.cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.ph{position:absolute;inset:0;padding:12px 10px;display:grid;place-items:center;text-align:center;font:700 14px "Chakra Petch",sans-serif;color:#10304f;background:linear-gradient(160deg,#e6f6ff,#9fd3f0)}
+.bk:hover .cov,.cov:focus-visible{transform:translateY(-14px) rotateY(-26deg) scale(1.05);box-shadow:-12px 20px 26px #000b,0 0 22px color-mix(in srgb,var(--ac) 50%,transparent)}
+.ttl{position:absolute;top:calc(100% + 17px);left:-10px;right:-10px;text-align:center;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);opacity:.9}
+.hrt{position:absolute;top:-8px;right:-8px;z-index:3;width:30px;height:30px;border-radius:50%;background:#0b1a2ecc;color:#fff;font-size:15px;box-shadow:0 2px 6px #0008;transition:.2s}
+.hrt.on{background:#ff4d6d}.hrt:hover{transform:scale(1.15)}
+.tag{position:absolute;top:8px;left:-6px;z-index:3;padding:2px 9px;font:700 10px "Chakra Petch";letter-spacing:.6px;background:var(--ac);color:var(--on);border-radius:0 6px 6px 0;box-shadow:0 2px 6px #0007}
+.tag.s{top:30px;background:#ffd34d;color:#3a2a00}
+.sk .cov{background:linear-gradient(100deg,#fff2 30%,#fff5 50%,#fff2 70%) 0 0/200% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}
+.empty{grid-column:1/-1;align-self:center;text-align:center;padding:40px 14px;font-size:17px;height:200px;opacity:.9}
+.count{position:fixed;right:16px;bottom:16px;background:var(--hd1);color:var(--hdi);border:1px solid var(--ac);border-radius:30px;padding:5px 16px;font-weight:600;z-index:10}
+
+/* reader */
+.rd{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:radial-gradient(circle at 50% 35%,#2d2748,#0d0a16);color:#fff}
+.rd.on{display:flex;animation:pop .35s}@keyframes pop{from{opacity:0;transform:scale(.93)}}
+.rt{display:flex;align-items:center;gap:6px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:#0007}
+.rt h2{flex:1;min-width:0;font:600 clamp(14px,2.4vw,19px) "Chakra Petch";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:42px;height:42px;flex:none;border-radius:50%;background:#ffffff1c;color:#fff;font-size:18px;transition:.2s}.ib:hover{background:var(--ac);color:var(--on)}
+.stg{flex:1;position:relative;display:grid;place-items:center;overflow:hidden}
+#flip{transition:transform .25s}
+.pg{background:#fff;overflow:hidden}.pg img{width:100%;height:100%;object-fit:contain;display:block;-webkit-user-drag:none}
+.nv{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:72px;border-radius:12px;background:#ffffff22;font-size:28px;color:#fff;z-index:5}.nv:hover{background:var(--ac);color:var(--on)}.nv.l{left:8px}.nv.r{right:8px}
+.rb{display:flex;align-items:center;gap:10px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#0007;font-size:14px}
+.rb input{flex:1;accent-color:var(--ac)}
+.rb .ib{width:44px;height:44px}
+.ld{position:absolute;inset:0;z-index:6;display:grid;place-content:center;gap:14px;text-align:center;background:#0d0a16;padding:20px}
+.ld.off{display:none}
+.spin{width:52px;height:70px;margin:auto;background:#fff;border-radius:3px 8px 8px 3px;transform-origin:left;animation:fl 1s infinite ease-in-out alternate}@keyframes fl{to{transform:rotateY(-150deg);background:var(--ac)}}
+.pr{width:min(280px,70vw);height:7px;border-radius:7px;background:#fff2;overflow:hidden;margin:auto}.pr i{display:block;height:100%;width:0;background:var(--ac);transition:width .2s}
+.slim{position:absolute;left:0;right:0;top:0;height:3px;background:var(--ac);transform-origin:left;transform:scaleX(0);z-index:7;transition:transform .3s}
+
+/* admin */
+.adm{max-width:900px;margin:0 auto;display:grid;gap:16px}
+.card{background:color-mix(in srgb,var(--hd1) 92%,transparent);color:var(--hdi);border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);border-radius:18px;padding:18px;box-shadow:0 10px 30px #0005}
+.card h2{font:700 20px "Chakra Petch";margin-bottom:12px}
+.fm{display:grid;gap:10px;grid-template-columns:1fr 1fr}.fm .full{grid-column:1/-1}
+.fm label,.lg label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.in{width:100%;padding:11px 12px;border-radius:10px;border:2px solid color-mix(in srgb,var(--hdi) 25%,transparent);background:color-mix(in srgb,var(--hdi) 8%,transparent);color:inherit}
+.drop{display:grid;place-items:center;gap:4px;padding:22px 12px;text-align:center;border:2px dashed var(--ac);border-radius:14px;cursor:pointer;transition:.2s}.drop.hot{background:color-mix(in srgb,var(--ac) 18%,transparent)}
+.btn{height:42px;padding:0 20px;border-radius:30px;font-weight:700;background:color-mix(in srgb,var(--hdi) 16%,transparent);color:inherit}
+.btn.p{background:var(--ac);color:var(--on)}.btn.d{background:#d9433b;color:#fff}.btn:disabled{opacity:.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}.stats b{display:block;font:700 28px "Chakra Petch";color:var(--ac)}
+.item{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:12px 0;border-top:1px solid #ffffff22}
+.item img{width:44px;height:62px;object-fit:cover;border-radius:3px;background:#fff3}
+.item .g{display:grid;gap:6px;grid-template-columns:1fr 1fr}.item .g .in{padding:8px 10px}
+.item .ac{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}.item .btn{height:36px;padding:0 14px}
+.lg{max-width:360px;margin:8vh auto;display:grid;gap:12px}
+.toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ac);color:var(--on);padding:10px 20px;border-radius:30px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:99;max-width:90vw;text-align:center}.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* mobile */
+@media(max-width:760px){
+ :root{--bw:100px;--bh:142px;--rowh:218px}
+ .hd{grid-template-columns:1fr;gap:8px;padding:8px 12px}.srch{width:100%;height:38px}.brand p{display:none}.brand h1{font-size:18px}.logo{width:38px;height:38px}
+ .tools{position:fixed;left:0;right:0;bottom:0;z-index:50;justify-content:space-around;gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--hd1);border-top:2px solid var(--ac)}
+ .tb{flex-direction:column;gap:1px;height:52px;flex:1;border-radius:12px;background:none;font-size:11px}.tb b{font-size:20px}
+ .themes{top:auto;bottom:70px;right:50%;transform:translateX(50%)}
+ .count{display:none}.nv{display:none}.fm,.item .g{grid-template-columns:1fr}.wrap{padding-bottom:100px}
+ .hrt{width:28px;height:28px}
+}
+.ban{position:relative;display:flex;align-items:center;justify-content:center;gap:18px;padding:16px 18px;background:linear-gradient(100deg,var(--hd2),var(--hd1));color:var(--hdi);text-align:center;border-bottom:1px solid color-mix(in srgb,var(--ac) 55%,transparent);overflow:hidden}
+.ban::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 27px,var(--grid) 27px 28px),repeating-linear-gradient(90deg,#0000 0 27px,var(--grid) 27px 28px);pointer-events:none}
+.ban>*{position:relative}.ban.img{padding:0}.bimg{width:100%;max-height:220px;object-fit:cover;display:block}
+.bl{width:78px;height:78px;flex:none;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;border:3px solid var(--ac);color:#0a1d36;box-shadow:0 0 18px color-mix(in srgb,var(--ac) 45%,transparent)}.bl img{width:100%;height:100%;object-fit:contain}
+.bm h2{font:700 clamp(15px,2.9vw,28px)/1.18 "Chakra Petch",sans-serif}.bm p{font-weight:600;color:var(--ac);font-size:clamp(13px,1.8vw,17px);margin-top:2px}.bm small{display:block;opacity:.8;margin-top:2px}
+.hd .logo,.brand p{display:none}
+.nts{max-width:900px;margin:0 auto;display:grid;gap:12px}
+.nt{display:grid;grid-template-columns:80px 1fr;gap:14px;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--hd1) 90%,transparent);color:var(--hdi);border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);box-shadow:0 8px 22px #0004}
+.nt.past{opacity:.62}
+.dt{display:grid;place-content:center;text-align:center;border-radius:14px;background:var(--ac);color:var(--on);padding:8px 4px;align-self:start;min-height:80px}.dt b{font:700 28px/1 "Chakra Petch"}.dt span{font-size:12px;font-weight:600;margin-top:3px}
+.nb h3{font:700 18px/1.25 "Chakra Petch";margin:6px 0 4px}.nb p{white-space:pre-line;opacity:.93}
+.meta{display:flex;gap:6px;flex-wrap:wrap}.kind{font-size:12px;font-weight:600;padding:2px 10px;border-radius:20px;background:color-mix(in srgb,var(--hdi) 16%,transparent)}.kind.up{background:#2ecc71;color:#042}.kind.pin{background:#ffd34d;color:#3a2a00}
+.lnk{display:inline-flex;align-items:center;margin-top:10px;text-decoration:none;height:36px;padding:0 16px}
+select.in option{color:#111;background:#fff}
+@media(max-width:760px){.ban{gap:10px;padding:12px}.bl{width:54px;height:54px;border-width:2px}.bm small{display:none}.nt{grid-template-columns:62px 1fr}.dt b{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-t="circuit">
+<div class="ban" id="ban"></div>
+<header class="hd">
+  <div class="brand"><div class="logo" id="logo"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="9" width="14" height="14" rx="2"/><path d="M13 3v6M19 3v6M13 23v6M19 23v6M3 13h6M3 19h6M23 13h6M23 19h6"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg></div>
+    <div><h1 id="bt"></h1><p id="bs"></p></div></div>
+  <label class="srch"><span>⌕</span><input id="q" placeholder="Search newsletters" aria-label="Search newsletters"></label>
+  <nav class="tools">
+    <button class="tb on" data-v="shelf"><b>▦</b>Shelf</button>
+    <button class="tb" data-v="fav"><b>♥</b>Saved</button>
+    <button class="tb" data-v="notices"><b>✉</b>Notices</button>
+    <button class="tb" id="thb"><b>◐</b>Colour</button>
+    <button class="tb" data-v="admin"><b>⚙</b>Admin</button>
+    <div class="themes" id="themes"></div>
+  </nav>
+</header>
+<main id="app"></main>
+
+<section class="rd" id="rd" aria-label="Newsletter reader">
+  <div class="rt"><h2 id="rtt"></h2>
+    <button class="ib" id="sh" title="Share">⤴</button><button class="ib" id="dl" title="Download PDF">⭳</button>
+    <button class="ib" id="zo" title="Zoom out">−</button><button class="ib" id="zi" title="Zoom in">+</button>
+    <button class="ib" id="fs" title="Full screen">⛶</button><button class="ib" id="cl" title="Close">✕</button></div>
+  <div class="stg" id="stg"><div class="slim" id="slim"></div>
+    <button class="nv l" id="pv" aria-label="Previous page">‹</button><div id="flip"></div><button class="nv r" id="nx" aria-label="Next page">›</button>
+    <div class="ld" id="ld"><div id="lw"><div class="spin"></div><p id="lt" style="margin:14px 0 10px">Opening…</p><div class="pr"><i id="pb"></i></div></div>
+      <div id="le" hidden><p id="lm" style="max-width:340px;line-height:1.5"></p><br><button class="btn p" id="rt2">Try again</button></div></div></div>
+  <div class="rb"><button class="ib" id="pv2" aria-label="Previous">‹</button><span id="pn">1</span><input type="range" id="sl" min="1" value="1" aria-label="Page"><span id="pt"></span><button class="ib" id="nx2" aria-label="Next">›</button></div>
+</section>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+<script>
+/* ===== CONFIG ===== */
+const CFG={
+  API:"",   // paste your Apps Script Web app URL here
+  title:"Electroverse Newsletter Shelf",
+  college:"Kamaraj College of Engineering and Technology",
+  dept:"Department of Electronics and Communication Engineering",
+  tagline:"Electroverse: the ECE newsletter",
+  logo:"",       // college logo image URL (shown on the left of the banner)
+  logo2:"",      // optional second logo (department / association), shown on the right
+  bannerImg:""   // optional: a full-width banner image URL. Replaces the built-in banner
+};
+const THEMES={circuit:["Circuit","#27e0d0"],walnut:["Walnut","#c98d6b"],ivory:["Ivory","#b4472f"],emerald:["Emerald","#3aa57d"],violet:["Violet","#8a66e6"]};
+/* ===== HELPERS ===== */
+const $=s=>document.querySelector(s);
+const LS=(k,v)=>{try{return v===undefined?JSON.parse(localStorage.getItem(k)):localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)};
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+let books=LS("eb_books")||[],notes=LS("eb_notes")||[],nf="All",favs=new Set(LS("eb_fav")||[]),view="shelf",cat="All",sort="new",q="",loaded=false,token=sessionStorage.getItem("eb_tok")||"";
+const SORTS={new:"Newest",old:"Oldest",name:"A to Z",pop:"Popular"};
+const api=p=>fetch(CFG.API+"?"+new URLSearchParams(p)).then(r=>r.json());
+const post=async b=>{const r=await (await fetch(CFG.API,{method:"POST",body:JSON.stringify({...b,token})})).json();if(r.error==="auth"){token="";sessionStorage.removeItem("eb_tok");toast("Session expired. Sign in again.");render()}return r};
+const thumb=b=>b.coverId?`https://drive.google.com/thumbnail?id=${b.coverId}&sz=w420`:b.source==="onedrive"?"":`https://drive.google.com/thumbnail?id=${b.fileId}&sz=w420`;
+
+/* ===== THEME + BRAND ===== */
+function setTheme(t){document.body.dataset.t=t;LS("eb_theme",t);document.querySelector('meta[name=theme-color]').content=THEMES[t][1];document.querySelectorAll(".sw").forEach(s=>s.classList.toggle("cur",s.dataset.t===t))}
+$("#themes").innerHTML=Object.entries(THEMES).map(([k,v])=>`<button class="sw" data-t="${k}" style="background:${v[1]}" title="${v[0]}" aria-label="${v[0]} theme"></button>`).join("");
+$("#themes").onclick=e=>{const t=e.target.dataset.t;if(t){setTheme(t);toast(THEMES[t][0]+" shelf")}};
+$("#thb").onclick=e=>{e.stopPropagation();$("#themes").classList.toggle("on")};
+document.addEventListener("click",()=>$("#themes").classList.remove("on"));
+setTheme(LS("eb_theme")||"circuit");
+$("#bt").textContent=CFG.title;buildBanner();
+if(CFG.logo)$("#logo").innerHTML=`<img src="${esc(CFG.logo)}" alt="Logo">`;
+
+/* ===== NAV ===== */
+document.querySelectorAll(".tb[data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
+function go(v){view=v;if(v==="fav")cat="Saved";else if(cat==="Saved")cat="All";
+  document.querySelectorAll(".tb[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));render();scrollTo({top:0,behavior:"smooth"})}
+$("#q").oninput=e=>{q=e.target.value.toLowerCase();if(view==="admin"||view==="notices")go("shelf");else render()};
+
+/* ===== LOAD ===== */
+async function load(){
+  if(CFG.API){try{const r=await api({action:"list"});books=r.books||[];notes=r.notices||[];LS("eb_books",books);LS("eb_notes",notes)}catch{toast("Offline. Showing last saved shelf.")}}
+  loaded=true;render();deep();
+}
+function deep(){const m=location.hash.match(/#book=([\w-]+)/);if(m){const b=books.find(x=>x.id===m[1]);if(b)openBook(b)}}
+
+/* ===== RENDER ===== */
+function render(){view==="admin"?admin():view==="notices"?noticesView():shelf()}
+function shelf(){
+  const cats=["All","Saved",...new Set(books.map(b=>b.category).filter(Boolean))];
+  let l=books.filter(b=>(cat==="All"||(cat==="Saved"?favs.has(b.id):b.category===cat))&&(b.title+" "+b.category).toLowerCase().includes(q));
+  const s={new:(a,b)=>b.added-a.added,old:(a,b)=>a.added-b.added,name:(a,b)=>a.title.localeCompare(b.title),pop:(a,b)=>b.views-a.views}[sort];
+  l=[...l].sort((a,b)=>(b.featured-a.featured)||s(a,b));
+  const last=LS("eb_last"),lb=last&&books.find(b=>b.id===last.id);
+  const sk=!loaded&&!books.length;
+  $("#app").innerHTML=`<div class="wrap">
+   ${lb?`<button class="cont" data-open="${lb.id}">Continue reading: ${esc(lb.title)} (page ${last.p})</button>`:""}
+   <div class="row1"><div class="chips">${cats.map(c=>`<button class="chip ${c===cat?"on":""}" data-cat="${esc(c)}">${c==="Saved"?"♥ Saved":esc(c)}</button>`).join("")}</div><button class="chip" id="srt">${SORTS[sort]}</button></div>
+   <div class="shelf">${sk?[...Array(8)].map((_,i)=>`<div class="bk sk" style="--i:${i}"><div class="cov"></div></div>`).join(""):l.length?l.map((b,i)=>bookHtml(b,i)).join(""):`<div class="empty">${!CFG.API?"Set CFG.API in the code to connect your Google Sheet.":cat==="Saved"?"Tap the heart on a newsletter to save it here.":"No newsletters found."}</div>`}</div></div>
+   <div class="count">${l.length}</div>`;
+}
+const isNew=b=>Date.now()-b.added<30*864e5;
+function bookHtml(b,i){return `<div class="bk" style="--i:${i}">
+  ${isNew(b)?`<i class="tag">NEW</i>`:""}${b.featured?`<i class="tag s" style="${isNew(b)?"":"top:8px"}">★</i>`:""}
+  <button class="cov" data-open="${b.id}" aria-label="Open ${esc(b.title)}"><span class="ph">${esc(b.title)}</span>${thumb(b)?`<img src="${thumb(b)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</button>
+  <button class="hrt ${favs.has(b.id)?"on":""}" data-fav="${b.id}" aria-label="Save">♥</button><span class="ttl">${esc(b.title)}</span></div>`}
+$("#app").addEventListener("click",e=>{
+  const t=e.target.closest("[data-open],[data-fav],[data-cat],[data-nf],#srt");if(!t)return;
+  if(t.dataset.open)openBook(books.find(b=>b.id===t.dataset.open));
+  else if(t.dataset.fav){const id=t.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);LS("eb_fav",[...favs]);t.classList.toggle("on");if(cat==="Saved")render()}
+  else if(t.dataset.cat){cat=t.dataset.cat;view=cat==="Saved"?"fav":"shelf";document.querySelectorAll(".tb[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===view));render()}
+  else if(t.dataset.nf){nf=t.dataset.nf;render()}else if(t.id==="srt"){const k=Object.keys(SORTS);sort=k[(k.indexOf(sort)+1)%k.length];render()}
+});
+
+/* ===== PDF ===== */
+async function renderPage(pdf,n,w){
+  const p=await pdf.getPage(n),v0=p.getViewport({scale:1}),dpr=Math.min(devicePixelRatio||1,2),vp=p.getViewport({scale:w*dpr/v0.width}),c=document.createElement("canvas");
+  c.width=vp.width;c.height=vp.height;await p.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+  return{url:c.toDataURL("image/jpeg",.8),w:v0.width,h:v0.height};
+}
+/* ===== READER ===== */
+let flip=null,zoom=1,rid=0,cur=null,bytes=null,srcs=[],size=null,imgs=[];
+const R=$("#rd"),show=(w)=>{$("#ld").classList.remove("off");$("#lw").hidden=w!=="load";$("#le").hidden=w!=="err"};
+async function openBook(b){
+  if(!b)return;const id=++rid;cur=b;R.classList.add("on");document.body.style.overflow="hidden";
+  $("#rtt").textContent=b.title;show("load");$("#lt").textContent="Opening…";$("#pb").style.width="0";$("#slim").style.transform="scaleX(0)";destroy();
+  history.replaceState(null,"","#book="+b.id);
+  try{
+    if(!CFG.API)throw new Error("Set CFG.API first.");
+    const j=await api({action:"file",id:b.id});if(!j.data)throw new Error(j.error||"File not found.");
+    api({action:"view",id:b.id}).catch(()=>{});
+    const bin=atob(j.data),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+    bytes=u8;const pdf=await pdfjsLib.getDocument({data:u8.slice()}).promise,N=pdf.numPages;
+    if(id!==rid)return;srcs=Array(N).fill("");
+    const p1=await renderPage(pdf,1,900);srcs[0]=p1.url;size=p1;if(id!==rid)return;
+    const last=LS("eb_last");buildFlip(last&&last.id===b.id?last.p-1:0);$("#ld").classList.add("off");
+    for(let i=2;i<=N;i++){if(id!==rid)return;const r=await renderPage(pdf,i,900);srcs[i-1]=r.url;if(imgs[i-1])imgs[i-1].src=r.url;$("#slim").style.transform=`scaleX(${i/N})`}
+    setTimeout(()=>$("#slim").style.transform="scaleX(0)",500);
+  }catch(e){console.warn(e);$("#lm").textContent="This newsletter could not be opened. "+(e.message||"")+" Check your connection and try again.";show("err")}
+}
+const BLANK="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==";
+function buildFlip(start){
+  try{flip&&flip.destroy()}catch{}
+  const st=$("#stg"),sw=st.clientWidth,sh=st.clientHeight-16,r=size.w/size.h,mob=sw<760;
+  const ph=Math.min(sh*.97,(mob?sw*.96:sw*.47)/r),pw=ph*r,host=$("#flip");host.innerHTML="";
+  srcs.forEach(u=>{const d=document.createElement("div");d.className="pg";d.innerHTML=`<img alt="" src="${u||BLANK}">`;host.appendChild(d)});
+  imgs=[...host.querySelectorAll("img")];
+  flip=new St.PageFlip(host,{width:Math.round(pw),height:Math.round(ph),size:"fixed",showCover:true,usePortrait:mob,mobileScrollSupport:false,maxShadowOpacity:.6,flippingTime:850,swipeDistance:18,useMouseEvents:true});
+  flip.loadFromHTML(host.querySelectorAll(".pg"));if(start>0)flip.turnToPage(start);
+  const sl=$("#sl");sl.max=srcs.length;$("#pt").textContent=srcs.length;
+  const u=()=>{const p=flip.getCurrentPageIndex()+1;$("#pn").textContent=p;sl.value=p;LS("eb_last",{id:cur.id,p})};
+  flip.on("flip",u);u();host.style.transform=`scale(${zoom})`;
+}
+function destroy(){try{flip&&flip.destroy()}catch{}flip=null;$("#flip").innerHTML="";zoom=1;$("#flip").style.transform=""}
+function closeR(){rid++;R.classList.remove("on");document.body.style.overflow="";destroy();bytes=null;if(document.fullscreenElement)document.exitFullscreen();history.replaceState(null,"",location.pathname+location.search);render()}
+$("#cl").onclick=closeR;$("#rt2").onclick=()=>openBook(cur);
+const nxt=()=>flip&&flip.flipNext(),prv=()=>flip&&flip.flipPrev();
+$("#nx").onclick=$("#nx2").onclick=nxt;$("#pv").onclick=$("#pv2").onclick=prv;
+$("#sl").oninput=e=>flip&&flip.flip(+e.target.value-1);
+const setZ=z=>{zoom=Math.max(.6,Math.min(2.4,z));$("#flip").style.transform=`scale(${zoom})`};
+$("#zi").onclick=()=>setZ(zoom+.25);$("#zo").onclick=()=>setZ(zoom-.25);
+$("#fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():R.requestFullscreen&&R.requestFullscreen();
+$("#dl").onclick=()=>{if(!bytes)return toast("Still loading");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));a.download=cur.title+".pdf";a.click()};
+$("#sh").onclick=async()=>{const u=location.origin+location.pathname+"#book="+cur.id;if(navigator.share){try{await navigator.share({title:cur.title,url:u})}catch{}}else{try{await navigator.clipboard.writeText(u);toast("Link copied")}catch{prompt("Copy link",u)}}};
+addEventListener("keydown",e=>{if(!R.classList.contains("on"))return;if(e.key==="ArrowRight")nxt();if(e.key==="ArrowLeft")prv();if(e.key==="Escape")closeR()});
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(R.classList.contains("on")&&flip&&size){const p=flip.getCurrentPageIndex();buildFlip(p)}},350)});
+
+/* ===== ADMIN ===== */
+function admin(){
+  const el=$("#app");
+  if(!token){el.innerHTML=`<div class="wrap"><div class="card lg"><h2>Admin sign in</h2><label>Username<input class="in" id="au" autocomplete="username"></label><label>Password<input class="in" id="ap" type="password" autocomplete="current-password"></label><button class="btn p" id="go">Sign in</button></div></div>`;
+    const doIt=async()=>{if(!CFG.API)return toast("Set CFG.API first");$("#go").disabled=true;try{const r=await post({action:"login",user:$("#au").value.trim(),pass:$("#ap").value});if(r.token){token=r.token;sessionStorage.setItem("eb_tok",token);admin()}else{toast(r.error||"Sign in failed");$("#go").disabled=false}}catch{toast("Cannot reach server");$("#go").disabled=false}};
+    $("#go").onclick=doIt;$("#ap").onkeydown=e=>e.key==="Enter"&&doIt();return}
+  const cats=[...new Set(books.map(b=>b.category))],views=books.reduce((a,b)=>a+b.views,0);
+  el.innerHTML=`<div class="wrap"><div class="adm">
+   <div class="card stats"><div><b>${books.length}</b>Newsletters</div><div><b>${views}</b>Total views</div><div><b>${cats.length}</b>Categories</div></div>
+   <div class="card"><h2>Upload newsletter</h2><div class="fm">
+    <label class="drop full" id="dz"><span style="font-size:30px">⇪</span><b id="fn">Tap to choose a PDF or drop it here</b><small>Saved to your Drive folder. Up to about 30 MB.</small><input type="file" id="fi" accept="application/pdf" hidden></label>
+    <label class="full">Title<input class="in" id="ut" placeholder="Electroverse, January 2026"></label>
+    <label>Category<input class="in" id="uc" list="cl" placeholder="Monthly issues"><datalist id="cl">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></label>
+    <label style="align-content:end"><span><input type="checkbox" id="uf"> Mark as featured</span></label>
+    <button class="btn p full" id="up">Upload and add to shelf</button></div></div>
+   <div class="card"><h2>Add from a OneDrive or Google Drive link</h2><div class="fm">
+    <label class="full">Share link<input class="in" id="lu" placeholder="https://1drv.ms/b/… or a SharePoint / Drive link"></label>
+    <label class="full">Title<input class="in" id="ltt"></label>
+    <label>Category<input class="in" id="lc" list="cl"></label>
+    <label style="align-content:end"><span><input type="checkbox" id="lf"> Mark as featured</span></label>
+    <p class="full" style="font-size:13px;opacity:.8">Share the PDF as "Anyone with the link can view". It stays where it is, and the shelf reads it from the link.</p>
+    <button class="btn p full" id="la">Add link to shelf</button></div></div>
+   <div class="card"><h2>Manage newsletters</h2>
+    <div style="display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap"><button class="btn" id="sy">Sync with Drive folder</button><button class="btn" id="lo">Sign out</button></div>
+    ${books.map(b=>`<div class="item" data-id="${b.id}"><img src="${thumb(b)||BLANK}" alt="" onerror="this.style.visibility='hidden'"><div class="g">
+      <input class="in" value="${esc(b.title)}" data-k="t" aria-label="Title"><input class="in" value="${esc(b.category)}" data-k="c" aria-label="Category">
+      <div class="ac"><label><input type="checkbox" data-k="f" ${b.featured?"checked":""}> Featured</label><span>${b.source==="onedrive"?"OneDrive":"Drive"}, ${b.views} views</span>${!b.coverId&&b.source==="onedrive"?`<button class="btn" data-cv>Make cover</button>`:""}<button class="btn p" data-s>Save</button><button class="btn d" data-x>Delete</button></div></div></div>`).join("")||`<p>No newsletters yet. Upload the first one above.</p>`}</div>${noticeAdmin()}</div></div>`;
+  const fi=$("#fi"),dz=$("#dz");
+  fi.onchange=()=>{const f=fi.files[0];if(f){$("#fn").textContent=f.name;if(!$("#ut").value)$("#ut").value=f.name.replace(/\.pdf$/i,"")}};
+  ["dragover","dragenter"].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add("hot")}));
+  ["dragleave","drop"].forEach(n=>dz.addEventListener(n,()=>dz.classList.remove("hot")));
+  dz.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.files[0]){fi.files=e.dataTransfer.files;fi.onchange()}});
+  $("#up").onclick=async()=>{
+    const f=fi.files[0];if(!f)return toast("Choose a PDF first");if(f.size>30e6)return toast("File is over 30 MB");
+    const b=$("#up");b.disabled=true;b.textContent="Uploading, please wait…";
+    try{const data=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(",")[1]);x.readAsDataURL(f)});
+      const r=await post({action:"upload",name:f.name,data,title:$("#ut").value.trim()||f.name,category:$("#uc").value.trim()||"General",featured:$("#uf").checked});
+      if(r.ok){toast("Uploaded");await load();admin()}else if(r.error!=="auth"){toast(r.error||"Upload failed");b.disabled=false;b.textContent="Upload and add to shelf"}}
+    catch{toast("Upload failed. Try a smaller file.");b.disabled=false;b.textContent="Upload and add to shelf"}};
+  $("#sy").onclick=async()=>{toast("Syncing…");await post({action:"sync"});await load();admin();toast("Synced")};
+  $("#lo").onclick=()=>{token="";sessionStorage.removeItem("eb_tok");admin()};
+  $("#la").onclick=async()=>{const u=$("#lu").value.trim();if(!/^https:\/\//i.test(u))return toast("Paste the full https link");
+    const b=$("#la");b.disabled=true;b.textContent="Checking link…";
+    try{const r=await post({action:"addLink",url:u,title:$("#ltt").value.trim()||"Untitled newsletter",category:$("#lc").value.trim()||"General",featured:$("#lf").checked});
+      if(r.id){b.textContent="Creating cover…";await makeCover(r.id);toast("Added to shelf");await load();admin()}
+      else{if(r.error!=="auth")toast(r.error||"Could not add");b.disabled=false;b.textContent="Add link to shelf"}}
+    catch{toast("Failed. Try again.");b.disabled=false;b.textContent="Add link to shelf"}};
+  $("#nadd").onclick=async()=>{const t=$("#nti").value.trim();if(!t)return toast("Enter a title");
+    const r=await post({action:"noticeAdd",title:t,body:$("#nb").value.trim(),date:$("#nd").value,type:$("#nty").value,link:$("#nl").value.trim(),pinned:$("#np").checked});
+    if(r.ok){toast("Posted");await load();admin()}else if(r.error!=="auth")toast(r.error||"Failed")};
+  el.querySelectorAll("[data-nd]").forEach(b=>b.onclick=async()=>{if(!confirm("Delete this post?"))return;const r=await post({action:"noticeDelete",id:b.dataset.nd});if(r.ok){await load();admin()}});
+  el.querySelectorAll(".item").forEach(it=>{const id=it.dataset.id;
+    it.querySelector("[data-s]").onclick=async()=>{const r=await post({action:"update",id,title:it.querySelector('[data-k=t]').value,category:it.querySelector('[data-k=c]').value,featured:it.querySelector('[data-k=f]').checked});if(r.ok){toast("Saved");await load();admin()}};
+    const cvb=it.querySelector("[data-cv]");if(cvb)cvb.onclick=()=>makeCover(id,cvb);
+    it.querySelector("[data-x]").onclick=async()=>{if(!confirm("Delete this newsletter and its PDF?"))return;const r=await post({action:"delete",id});if(r.ok){toast("Deleted");await load();admin()}}});
+}
+function buildBanner(){
+  const ban=$("#ban"),chip=`<svg width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="9" width="14" height="14" rx="2"/><path d="M13 3v6M19 3v6M13 23v6M19 23v6M3 13h6M3 19h6M23 13h6M23 19h6"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>`;
+  if(CFG.bannerImg){ban.classList.add("img");ban.innerHTML=`<img class="bimg" src="${esc(CFG.bannerImg)}" alt="${esc(CFG.college)}">`;return}
+  ban.innerHTML=`<div class="bl">${CFG.logo?`<img src="${esc(CFG.logo)}" alt="College logo">`:chip}</div><div class="bm"><h2>${esc(CFG.college)}</h2><p>${esc(CFG.dept)}</p><small>${esc(CFG.tagline)}</small></div>${CFG.logo2?`<div class="bl"><img src="${esc(CFG.logo2)}" alt="Department logo"></div>`:""}`;
+}
+function noticesView(){
+  const kinds=["All","Event","Notice"],today=new Date().toISOString().slice(0,10);
+  let l=notes.filter(n=>(nf==="All"||n.type===nf)&&(n.title+" "+n.body).toLowerCase().includes(q));
+  l=[...l].sort((a,b)=>(b.pinned-a.pinned)||String(b.date||"").localeCompare(String(a.date||""))||b.added-a.added);
+  $("#app").innerHTML=`<div class="wrap"><div class="row1"><div class="chips">${kinds.map(k=>`<button class="chip ${k===nf?"on":""}" data-nf="${k}">${k==="All"?"All":k+"s"}</button>`).join("")}</div></div>
+  <div class="nts">${l.length?l.map(n=>{const d=n.date?new Date(n.date+"T00:00:00"):null,past=n.type==="Event"&&n.date&&n.date<today;
+   return `<article class="nt ${past?"past":""}">${d&&!isNaN(d)?`<div class="dt"><b>${d.getDate()}</b><span>${d.toLocaleString("en",{month:"short"})} ${d.getFullYear()}</span></div>`:`<div class="dt"><b>✉</b></div>`}
+   <div class="nb"><div class="meta"><span class="kind">${esc(n.type)}</span>${n.pinned?`<span class="kind pin">Pinned</span>`:""}${past?`<span class="kind">Past</span>`:n.type==="Event"&&n.date?`<span class="kind up">Upcoming</span>`:""}</div>
+   <h3>${esc(n.title)}</h3><p>${esc(n.body)}</p>${/^https?:\/\//i.test(n.link)?`<a class="btn p lnk" href="${esc(n.link)}" target="_blank" rel="noopener">Open link</a>`:""}</div></article>`}).join(""):`<div class="empty">${CFG.API?"No notices or events yet.":"Set CFG.API to connect your Google Sheet."}</div>`}</div></div>`;
+}
+function noticeAdmin(){return `<div class="card"><h2>Notices and events</h2><div class="fm">
+  <label>Type<select class="in" id="nty"><option>Notice</option><option>Event</option></select></label>
+  <label>Date (for events)<input class="in" type="date" id="nd"></label>
+  <label class="full">Title<input class="in" id="nti"></label>
+  <label class="full">Details<textarea class="in" id="nb" rows="3"></textarea></label>
+  <label class="full">Link (optional)<input class="in" id="nl" placeholder="https://"></label>
+  <label style="align-content:end"><span><input type="checkbox" id="np"> Pin to top</span></label>
+  <button class="btn p" id="nadd">Post</button></div>
+  ${notes.map(n=>`<div class="item" style="grid-template-columns:1fr auto;align-items:center"><div><b>${esc(n.title)}</b><br><small>${esc(n.type)} ${esc(n.date||"")}</small></div><button class="btn d" data-nd="${n.id}">Delete</button></div>`).join("")}</div>`}
+async function makeCover(id,btn){
+  try{if(btn){btn.disabled=true;btn.textContent="Working…"}
+    const j=await api({action:"file",id});if(!j.data)throw new Error(j.error);
+    const bin=atob(j.data),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+    const pdf=await pdfjsLib.getDocument({data:u8}).promise,r=await renderPage(pdf,1,420);
+    await post({action:"cover",id,cover:r.url.split(",")[1]});if(btn){await load();admin()}
+  }catch(e){toast("Cover could not be made");if(btn){btn.disabled=false;btn.textContent="Make cover"}}
+}
+load();render();
+</script>
+</body>
+</html>
