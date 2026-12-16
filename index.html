@@ -65,15 +65,16 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0}
 .empty{grid-column:1/-1;align-self:center;text-align:center;padding:40px 14px;font-size:17px;height:200px;opacity:.9}
 .count{position:fixed;right:16px;bottom:16px;background:var(--hd1);color:var(--hdi);border:1px solid var(--ac);border-radius:30px;padding:5px 16px;font-weight:600;z-index:10}
 
-/* reader */
-.rd{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:radial-gradient(circle at 50% 35%,#2d2748,#0d0a16);color:#fff}
+/* reader (read only) */
+.rd{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;background:radial-gradient(circle at 50% 35%,#2d2748,#0d0a16);color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .rd.on{display:flex;animation:pop .35s}@keyframes pop{from{opacity:0;transform:scale(.93)}}
 .rt{display:flex;align-items:center;gap:6px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:#0007}
 .rt h2{flex:1;min-width:0;font:600 clamp(14px,2.4vw,19px) "Chakra Petch";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{width:42px;height:42px;flex:none;border-radius:50%;background:#ffffff1c;color:#fff;font-size:18px;transition:.2s}.ib:hover{background:var(--ac);color:var(--on)}
 .stg{flex:1;position:relative;display:grid;place-items:center;overflow:hidden}
 #flip{transition:transform .25s}
-.pg{background:#fff;overflow:hidden}.pg img{width:100%;height:100%;object-fit:contain;display:block;-webkit-user-drag:none}
+.pg{background:#fff;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pg img{width:100%;height:100%;object-fit:contain;display:block;-webkit-user-drag:none;pointer-events:none}
 .nv{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:72px;border-radius:12px;background:#ffffff22;font-size:28px;color:#fff;z-index:5}.nv:hover{background:var(--ac);color:var(--on)}.nv.l{left:8px}.nv.r{right:8px}
 .rb{display:flex;align-items:center;gap:10px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#0007;font-size:14px}
 .rb input{flex:1;accent-color:var(--ac)}
@@ -133,6 +134,8 @@ select.in option{color:#111;background:#fff}
 .pw{display:flex;gap:6px}.pw .btn{height:auto;padding:0 14px;flex:none}
 @media(max-width:760px){.ban{gap:10px;padding:12px}.bl{width:54px;height:54px;border-width:2px}.bm small{display:none}.nt{grid-template-columns:62px 1fr}.dt b{font-size:22px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* block printing */
+@media print{body{display:none!important}}
 </style>
 </head>
 <body data-t="circuit">
@@ -154,7 +157,7 @@ select.in option{color:#111;background:#fff}
 
 <section class="rd" id="rd" aria-label="Newsletter reader">
   <div class="rt"><h2 id="rtt"></h2>
-    <button class="ib" id="sh" title="Share">⤴</button><button class="ib" id="dl" title="Download PDF">⭳</button>
+    <button class="ib" id="sh" title="Share">⤴</button>
     <button class="ib" id="zo" title="Zoom out">−</button><button class="ib" id="zi" title="Zoom in">+</button>
     <button class="ib" id="fs" title="Full screen">⛶</button><button class="ib" id="cl" title="Close">✕</button></div>
   <div class="stg" id="stg"><div class="slim" id="slim"></div>
@@ -189,6 +192,8 @@ const $=s=>document.querySelector(s);
 const LS=(k,v)=>{try{return v===undefined?JSON.parse(localStorage.getItem(k)):localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600+t.length*45)};
+function ssGet(k){try{return sessionStorage.getItem(k)||""}catch{return""}}
+function ssSet(k,v){try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch{}}
 pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 let books=LS("eb_books")||[],notes=LS("eb_notes")||[],nf="All",favs=new Set(LS("eb_fav")||[]),view="shelf",cat="All",sort="new",q="",loaded=false,token=ssGet("eb_tok")||"";
 const SORTS={new:"Newest",old:"Oldest",name:"A to Z",pop:"Popular"};
@@ -202,7 +207,7 @@ $("#themes").innerHTML=Object.entries(THEMES).map(([k,v])=>`<button class="sw" d
 $("#themes").onclick=e=>{const t=e.target.dataset.t;if(t){setTheme(t);toast(THEMES[t][0]+" shelf")}};
 $("#thb").onclick=e=>{e.stopPropagation();$("#themes").classList.toggle("on")};
 document.addEventListener("click",()=>$("#themes").classList.remove("on"));
-setTheme(LS("eb_theme")||"circuit");
+setTheme(THEMES[LS("eb_theme")]?LS("eb_theme"):"circuit");
 $("#bt").textContent=CFG.title;buildBanner();
 if(CFG.logo)$("#logo").innerHTML=`<img src="${esc(CFG.logo)}" alt="Logo">`;
 
@@ -217,7 +222,7 @@ async function load(){
   if(CFG.API){try{const r=await api({action:"list"});books=r.books||[];notes=r.notices||[];LS("eb_books",books);LS("eb_notes",notes)}catch{toast("Offline. Showing last saved shelf.")}}
   loaded=true;if(view!=="admin")render();deep();
 }
-function deep(){const m=location.hash.match(/#book=([\w-]+)/);if(m){const b=books.find(x=>x.id===m[1]);if(b)openBook(b)}}
+function deep(){const m=location.hash.match(/#book=([\w-]+)/);if(m&&!R.classList.contains("on")){const b=books.find(x=>x.id===m[1]);if(b)openBook(b)}}
 
 /* ===== RENDER ===== */
 function render(){view==="admin"?admin():view==="notices"?noticesView():shelf()}
@@ -253,8 +258,8 @@ async function renderPage(pdf,n,w){
   c.width=vp.width;c.height=vp.height;await p.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
   return{url:c.toDataURL("image/jpeg",.8),w:v0.width,h:v0.height};
 }
-/* ===== READER ===== */
-let flip=null,zoom=1,rid=0,cur=null,bytes=null,srcs=[],size=null,imgs=[];
+/* ===== READER (read only: no download, copy, save or print) ===== */
+let flip=null,zoom=1,rid=0,cur=null,srcs=[],size=null,imgs=[];
 const R=$("#rd"),show=(w)=>{$("#ld").classList.remove("off");$("#lw").hidden=w!=="load";$("#le").hidden=w!=="err"};
 async function openBook(b){
   if(!b)return;const id=++rid;cur=b;R.classList.add("on");document.body.style.overflow="hidden";
@@ -263,22 +268,23 @@ async function openBook(b){
   try{
     if(!CFG.API)throw new Error("Set CFG.API first.");
     const j=await api({action:"file",id:b.id});if(!j.data)throw new Error(j.error||"File not found.");
+    if(id!==rid)return;
     api({action:"view",id:b.id}).catch(()=>{});
     const bin=atob(j.data),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
-    bytes=u8;const pdf=await pdfjsLib.getDocument({data:u8.slice()}).promise,N=pdf.numPages;
+    const pdf=await pdfjsLib.getDocument({data:u8}).promise,N=pdf.numPages;
     if(id!==rid)return;srcs=Array(N).fill("");
-    const p1=await renderPage(pdf,1,900);srcs[0]=p1.url;size=p1;if(id!==rid)return;
-    const last=LS("eb_last");buildFlip(last&&last.id===b.id?last.p-1:0);$("#ld").classList.add("off");
-    for(let i=2;i<=N;i++){if(id!==rid)return;const r=await renderPage(pdf,i,900);srcs[i-1]=r.url;if(imgs[i-1])imgs[i-1].src=r.url;$("#slim").style.transform=`scaleX(${i/N})`}
-    setTimeout(()=>$("#slim").style.transform="scaleX(0)",500);
-  }catch(e){console.warn(e);$("#lm").textContent="This newsletter could not be opened. "+(e.message||"")+" Check your connection and try again.";show("err")}
+    const p1=await renderPage(pdf,1,900);if(id!==rid)return;srcs[0]=p1.url;size=p1;
+    const last=LS("eb_last");buildFlip(last&&last.id===b.id?Math.min(Math.max(last.p-1,0),N-1):0);$("#ld").classList.add("off");
+    for(let i=2;i<=N;i++){if(id!==rid)return;const r=await renderPage(pdf,i,900);if(id!==rid)return;srcs[i-1]=r.url;if(imgs[i-1])imgs[i-1].src=r.url;$("#slim").style.transform=`scaleX(${i/N})`}
+    setTimeout(()=>{$("#slim").style.transform="scaleX(0)"},500);
+  }catch(e){if(id!==rid)return;console.warn(e);$("#lm").textContent="This newsletter could not be opened. "+(e.message||"")+" Check your connection and try again.";show("err")}
 }
 const BLANK="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==";
 function buildFlip(start){
   try{flip&&flip.destroy()}catch{}
   const st=$("#stg"),sw=st.clientWidth,sh=st.clientHeight-16,r=size.w/size.h,mob=sw<760;
   const ph=Math.min(sh*.97,(mob?sw*.96:sw*.47)/r),pw=ph*r,host=$("#flip");host.innerHTML="";
-  srcs.forEach(u=>{const d=document.createElement("div");d.className="pg";d.innerHTML=`<img alt="" src="${u||BLANK}">`;host.appendChild(d)});
+  srcs.forEach(u=>{const d=document.createElement("div");d.className="pg";d.innerHTML=`<img alt="" draggable="false" src="${u||BLANK}">`;host.appendChild(d)});
   imgs=[...host.querySelectorAll("img")];
   flip=new St.PageFlip(host,{width:Math.round(pw),height:Math.round(ph),size:"fixed",showCover:true,usePortrait:mob,mobileScrollSupport:false,maxShadowOpacity:.6,flippingTime:850,swipeDistance:18,useMouseEvents:true});
   flip.loadFromHTML(host.querySelectorAll(".pg"));if(start>0)flip.turnToPage(start);
@@ -287,7 +293,7 @@ function buildFlip(start){
   flip.on("flip",u);u();host.style.transform=`scale(${zoom})`;
 }
 function destroy(){try{flip&&flip.destroy()}catch{}flip=null;$("#flip").innerHTML="";zoom=1;$("#flip").style.transform=""}
-function closeR(){rid++;R.classList.remove("on");document.body.style.overflow="";destroy();bytes=null;if(document.fullscreenElement)document.exitFullscreen();history.replaceState(null,"",location.pathname+location.search);render()}
+function closeR(){rid++;R.classList.remove("on");document.body.style.overflow="";destroy();srcs=[];imgs=[];if(document.fullscreenElement)document.exitFullscreen();history.replaceState(null,"",location.pathname+location.search);render()}
 $("#cl").onclick=closeR;$("#rt2").onclick=()=>openBook(cur);
 const nxt=()=>flip&&flip.flipNext(),prv=()=>flip&&flip.flipPrev();
 $("#nx").onclick=$("#nx2").onclick=nxt;$("#pv").onclick=$("#pv2").onclick=prv;
@@ -295,16 +301,20 @@ $("#sl").oninput=e=>flip&&flip.flip(+e.target.value-1);
 const setZ=z=>{zoom=Math.max(.6,Math.min(2.4,z));$("#flip").style.transform=`scale(${zoom})`};
 $("#zi").onclick=()=>setZ(zoom+.25);$("#zo").onclick=()=>setZ(zoom-.25);
 $("#fs").onclick=()=>document.fullscreenElement?document.exitFullscreen():R.requestFullscreen&&R.requestFullscreen();
-$("#dl").onclick=()=>{if(!bytes)return toast("Still loading");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));a.download=cur.title+".pdf";a.click()};
 $("#sh").onclick=async()=>{const u=location.origin+location.pathname+"#book="+cur.id;if(navigator.share){try{await navigator.share({title:cur.title,url:u})}catch{}}else{try{await navigator.clipboard.writeText(u);toast("Link copied")}catch{prompt("Copy link",u)}}};
-addEventListener("keydown",e=>{if(!R.classList.contains("on"))return;if(e.key==="ArrowRight")nxt();if(e.key==="ArrowLeft")prv();if(e.key==="Escape")closeR()});
-let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(R.classList.contains("on")&&flip&&size){const p=flip.getCurrentPageIndex();buildFlip(p)}},350)});
+addEventListener("keydown",e=>{
+  if(!R.classList.contains("on"))return;
+  const k=e.key.toLowerCase();
+  if((e.ctrlKey||e.metaKey)&&["s","p","u","c","a"].includes(k)){e.preventDefault();toast("Read only");return}
+  if(e.key==="ArrowRight")nxt();if(e.key==="ArrowLeft")prv();if(e.key==="Escape")closeR()});
+["contextmenu","dragstart","copy","cut","selectstart"].forEach(n=>R.addEventListener(n,e=>e.preventDefault()));
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(R.classList.contains("on")&&flip&&size&&srcs.length){const p=flip.getCurrentPageIndex();buildFlip(p)}},350)});
 
 /* ===== ADMIN ===== */
 function admin(){
   const el=$("#app");
   if(!token){openLogin();return}
-  const cats=[...new Set(books.map(b=>b.category))],views=books.reduce((a,b)=>a+b.views,0);
+  const cats=[...new Set(books.map(b=>b.category))],views=books.reduce((a,b)=>a+(+b.views||0),0);
   el.innerHTML=`<div class="wrap"><div class="adm">
    <div class="card stats"><div><b>${books.length}</b>Newsletters</div><div><b>${views}</b>Total views</div><div><b>${cats.length}</b>Categories</div></div>
    <div class="card"><h2>Upload newsletter</h2><div class="fm">
@@ -333,12 +343,12 @@ function admin(){
   $("#up").onclick=async()=>{
     const f=fi.files[0];if(!f)return toast("Choose a PDF first");if(f.size>30e6)return toast("File is over 30 MB");
     const b=$("#up");b.disabled=true;b.textContent="Uploading, please wait…";
-    try{const data=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result.split(",")[1]);x.readAsDataURL(f)});
+    try{const data=await new Promise((res,rej)=>{const x=new FileReader();x.onload=()=>res(x.result.split(",")[1]);x.onerror=rej;x.readAsDataURL(f)});
       const r=await post({action:"upload",name:f.name,data,title:$("#ut").value.trim()||f.name,category:$("#uc").value.trim()||"General",featured:$("#uf").checked});
       if(r.ok){toast("Uploaded");await load();admin()}else if(r.error!=="auth"){toast(r.error||"Upload failed");b.disabled=false;b.textContent="Upload and add to shelf"}}
     catch{toast("Upload failed. Try a smaller file.");b.disabled=false;b.textContent="Upload and add to shelf"}};
   $("#sy").onclick=async()=>{toast("Syncing…");await post({action:"sync"});await load();admin();toast("Synced")};
-  $("#lo").onclick=()=>{token="";go("shelf")};
+  $("#lo").onclick=()=>{token="";ssSet("eb_tok","");go("shelf")};
   $("#la").onclick=async()=>{const u=$("#lu").value.trim();if(!/^https:\/\//i.test(u))return toast("Paste the full https link");
     const b=$("#la");b.disabled=true;b.textContent="Checking link…";
     try{const r=await post({action:"addLink",url:u,title:$("#ltt").value.trim()||"Untitled newsletter",category:$("#lc").value.trim()||"General",featured:$("#lf").checked});
@@ -349,13 +359,11 @@ function admin(){
     const r=await post({action:"noticeAdd",title:t,body:$("#nb").value.trim(),date:$("#nd").value,type:$("#nty").value,link:$("#nl").value.trim(),pinned:$("#np").checked});
     if(r.ok){toast("Posted");await load();admin()}else if(r.error!=="auth")toast(r.error||"Failed")};
   el.querySelectorAll("[data-nd]").forEach(b=>b.onclick=async()=>{if(!confirm("Delete this post?"))return;const r=await post({action:"noticeDelete",id:b.dataset.nd});if(r.ok){await load();admin()}});
-  el.querySelectorAll(".item").forEach(it=>{const id=it.dataset.id;
+  el.querySelectorAll(".item[data-id]").forEach(it=>{const id=it.dataset.id;
     it.querySelector("[data-s]").onclick=async()=>{const r=await post({action:"update",id,title:it.querySelector('[data-k=t]').value,category:it.querySelector('[data-k=c]').value,featured:it.querySelector('[data-k=f]').checked});if(r.ok){toast("Saved");await load();admin()}};
     const cvb=it.querySelector("[data-cv]");if(cvb)cvb.onclick=()=>makeCover(id,cvb);
     it.querySelector("[data-x]").onclick=async()=>{if(!confirm("Delete this newsletter and its PDF?"))return;const r=await post({action:"delete",id});if(r.ok){toast("Deleted");await load();admin()}}});
 }
-function ssGet(k){try{return sessionStorage.getItem(k)||""}catch{return""}}
-function ssSet(k,v){try{v?sessionStorage.setItem(k,v):sessionStorage.removeItem(k)}catch{}}
 function openLogin(){$("#lgm").hidden=false;setTimeout(()=>$("#au").focus(),60)}
 $("#lgx").onclick=()=>{$("#lgm").hidden=true};
 $("#lgm").onkeydown=e=>{if(e.key==="Escape")$("#lgm").hidden=true};
