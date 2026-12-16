@@ -165,7 +165,7 @@ select.in option{color:#111;background:#fff}
 <script>
 /* ===== CONFIG ===== */
 const CFG={
-  API:"https://script.google.com/macros/s/AKfycbxrW2jAnKsTmmCyPYE-vnUFmR2F71KVhvNnj5TSgrCJVIQByvp6ZltAaJZOlUVBVYNA/exec",   // paste your Apps Script Web app URL here
+  API:"https://script.google.com/macros/s/AKfycbxrW2jAnKsTmmCyPYE-vnUFmR2F71KVhvNnj5TSgrCJVIQByvp6ZltAaJZOlUVBVYNA/exec",   // your Apps Script Web app URL
   title:"Electroverse Newsletter Shelf",
   college:"Kamaraj College of Engineering and Technology",
   dept:"Department of Electronics and Communication Engineering",
@@ -206,7 +206,7 @@ $("#q").oninput=e=>{q=e.target.value.toLowerCase();if(view==="admin"||view==="no
 /* ===== LOAD ===== */
 async function load(){
   if(CFG.API){try{const r=await api({action:"list"});books=r.books||[];notes=r.notices||[];LS("eb_books",books);LS("eb_notes",notes)}catch{toast("Offline. Showing last saved shelf.")}}
-  loaded=true;render();deep();
+  loaded=true;if(view!=="admin")render();deep();
 }
 function deep(){const m=location.hash.match(/#book=([\w-]+)/);if(m){const b=books.find(x=>x.id===m[1]);if(b)openBook(b)}}
 
@@ -222,7 +222,7 @@ function shelf(){
   $("#app").innerHTML=`<div class="wrap">
    ${lb?`<button class="cont" data-open="${lb.id}">Continue reading: ${esc(lb.title)} (page ${last.p})</button>`:""}
    <div class="row1"><div class="chips">${cats.map(c=>`<button class="chip ${c===cat?"on":""}" data-cat="${esc(c)}">${c==="Saved"?"♥ Saved":esc(c)}</button>`).join("")}</div><button class="chip" id="srt">${SORTS[sort]}</button></div>
-   <div class="shelf">${sk?[...Array(8)].map((_,i)=>`<div class="bk sk" style="--i:${i}"><div class="cov"></div></div>`).join(""):l.length?l.map((b,i)=>bookHtml(b,i)).join(""):`<div class="empty">${!CFG.API?"":cat==="Saved"?"Tap the heart on a newsletter to save it here.":"No newsletters found."}</div>`}</div></div>
+   <div class="shelf">${sk?[...Array(8)].map((_,i)=>`<div class="bk sk" style="--i:${i}"><div class="cov"></div></div>`).join(""):l.length?l.map((b,i)=>bookHtml(b,i)).join(""):`<div class="empty">${!CFG.API?"Set CFG.API in the code to connect your Google Sheet.":cat==="Saved"?"Tap the heart on a newsletter to save it here.":"No newsletters found."}</div>`}</div></div>
    <div class="count">${l.length}</div>`;
 }
 const isNew=b=>Date.now()-b.added<30*864e5;
